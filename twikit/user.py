@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import TYPE_CHECKING, Literal
+from typing import TYPE_CHECKING, Literal, Any
 
 from .utils import timestamp_to_datetime
 
@@ -88,29 +88,29 @@ class User:
 
     def __init__(self, client: Client, data: dict) -> None:
         self._client = client
-        legacy = data['legacy']
+        legacy: dict[str, Any] = data['legacy']
 
         self.id: str = data['rest_id']
         self.created_at: str = legacy['created_at']
         self.name: str = legacy['name']
         self.screen_name: str = legacy['screen_name']
-        self.profile_image_url: str = legacy['profile_image_url_https']
-        self.profile_banner_url: str = legacy.get('profile_banner_url')
-        self.url: str = legacy.get('url')
+        self.profile_image_url: str | None = legacy.get('profile_image_url_https', None)
+        self.profile_banner_url: str | None = legacy.get('profile_banner_url', None)
+        self.url: str = legacy['url']
         self.location: str = legacy['location']
         self.description: str = legacy['description']
         self.description_urls: list = legacy['entities']['description'].get('urls', [])
         self.urls: list = legacy['entities'].get('url', {}).get('urls')
-        self.pinned_tweet_ids: list[str] = legacy['pinned_tweet_ids_str']
+        self.pinned_tweet_ids: list[str] = legacy.get('pinned_tweet_ids_str', [])
         self.is_blue_verified: bool = data['is_blue_verified']
         self.verified: bool = legacy['verified']
-        self.possibly_sensitive: bool = legacy['possibly_sensitive']
+        self.possibly_sensitive: bool = legacy.get('possibly_sensitive', False)
         self.can_dm: bool = legacy['can_dm']
         self.can_media_tag: bool = legacy['can_media_tag']
-        self.want_retweets: bool = legacy['want_retweets']
+        self.want_retweets: bool = legacy.get('want_retweets', False)
         self.default_profile: bool = legacy['default_profile']
-        self.default_profile_image: bool = legacy['default_profile_image']
-        self.has_custom_timelines: bool = legacy['has_custom_timelines']
+        self.default_profile_image: bool = legacy.get('default_profile_image', False)
+        self.has_custom_timelines: bool = legacy.get('has_custom_timelines', False)
         self.followers_count: int = legacy['followers_count']
         self.fast_followers_count: int = legacy['fast_followers_count']
         self.normal_followers_count: int = legacy['normal_followers_count']
@@ -120,8 +120,8 @@ class User:
         self.media_count = legacy['media_count']
         self.statuses_count: int = legacy['statuses_count']
         self.is_translator: bool = legacy['is_translator']
-        self.translator_type: str = legacy['translator_type']
-        self.withheld_in_countries: list[str] = legacy['withheld_in_countries']
+        self.translator_type: str | None = legacy.get('translator_type', None)
+        self.withheld_in_countries: list[str] = legacy.get('withheld_in_countries', [])
         self.protected: bool = legacy.get('protected', False)
 
     @property
@@ -169,7 +169,7 @@ class User:
         """
         return await self._client.get_user_tweets(self.id, tweet_type, count)
 
-    async def follow(self) -> Response:
+    async def follow(self) -> User:
         """
         Follows the user.
 
@@ -184,7 +184,7 @@ class User:
         """
         return await self._client.follow_user(self.id)
 
-    async def unfollow(self) -> Response:
+    async def unfollow(self) -> User:
         """
         Unfollows the user.
 
@@ -199,7 +199,7 @@ class User:
         """
         return await self._client.unfollow_user(self.id)
 
-    async def block(self) -> Response:
+    async def block(self) -> User:
         """
         Blocks a user.
 
@@ -219,7 +219,7 @@ class User:
         """
         return await self._client.block_user(self.id)
 
-    async def unblock(self) -> Response:
+    async def unblock(self) -> User:
         """
         Unblocks a user.
 
@@ -239,7 +239,7 @@ class User:
         """
         return await self._client.unblock_user(self.id)
 
-    async def mute(self) -> Response:
+    async def mute(self) -> User:
         """
         Mutes a user.
 
@@ -259,7 +259,7 @@ class User:
         """
         return await self._client.mute_user(self.id)
 
-    async def unmute(self) -> Response:
+    async def unmute(self) -> User:
         """
         Unmutes a user.
 
@@ -402,7 +402,7 @@ class User:
         )
 
     async def send_dm(
-        self, text: str, media_id: str = None, reply_to = None
+        self, text: str, media_id: str | None = None, reply_to = None
     ) -> Message:
         """
         Send a direct message to the user.
@@ -438,7 +438,7 @@ class User:
         """
         return await self._client.send_dm(self.id, text, media_id, reply_to)
 
-    async def get_dm_history(self, max_id: str = None) -> Result[Message]:
+    async def get_dm_history(self, max_id: str | None = None) -> Result[Message]:
         """
         Retrieves the DM conversation history with the user.
 
