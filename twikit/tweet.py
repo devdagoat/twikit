@@ -97,7 +97,7 @@ class Tweet:
         The full text of the tweet.
     """
 
-    def __init__(self, client: Client, data: dict, user: User = None) -> None:
+    def __init__(self, client: Client, data: dict, user: User | None = None) -> None:
         self._client = client
         self._data = data
         self._legacy: dict = self._data['legacy']
